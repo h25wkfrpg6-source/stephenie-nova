@@ -1,0 +1,750 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#390008">
+<title>SN DATA | Beyond Connectivity</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --burgundy:#390008;
+  --deep:#250006;
+  --pink:#f75cae;
+  --light:#fff0f7;
+  --white:#ffffff;
+  --muted:#93858a;
+  --border:#f0e5e9;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:#faf7f9;
+  color:#27151b;
+  min-height:100vh;
+}
+
+button,input,select {font:inherit}
+button {cursor:pointer;border:0}
+
+.screen {
+  display:none;
+  min-height:100vh;
+}
+
+.screen.active {display:block}
+
+.splash {
+  background:var(--burgundy);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+.brand-symbol {
+  font-family:Georgia,serif;
+  font-size:100px;
+  font-weight:bold;
+  color:var(--pink);
+  letter-spacing:-12px;
+}
+
+.brand-name {
+  color:var(--pink);
+  font-size:29px;
+  font-weight:800;
+  letter-spacing:7px;
+  margin-top:15px;
+}
+
+.tagline {
+  font-size:11px;
+  letter-spacing:4px;
+  margin-top:13px;
+  color:#ffd5e9;
+}
+
+.splash-line {
+  width:70px;
+  height:3px;
+  background:var(--pink);
+  margin-top:30px;
+  border-radius:10px;
+}
+
+/* LOGIN */
+
+.auth {
+  padding:55px 25px 30px;
+  max-width:470px;
+  margin:auto;
+}
+
+.mini-brand {
+  color:var(--burgundy);
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:3px;
+  margin-bottom:65px;
+}
+
+.mini-brand span {color:var(--pink)}
+
+h1 {
+  font-size:30px;
+  color:var(--burgundy);
+  margin-bottom:10px;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:35px;
+}
+
+.field {margin-bottom:20px}
+
+.field label {
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:9px;
+}
+
+.field input,.field select {
+  width:100%;
+  padding:17px;
+  border:1px solid var(--border);
+  background:white;
+  border-radius:13px;
+  outline:none;
+}
+
+.field input:focus {
+  border-color:var(--pink);
+}
+
+.primary {
+  background:var(--burgundy);
+  color:white;
+  width:100%;
+  padding:17px;
+  border-radius:13px;
+  font-weight:700;
+  margin-top:8px;
+}
+
+.primary:active {opacity:.8}
+
+.text-button {
+  background:none;
+  color:#d83d91;
+  font-weight:700;
+  padding:12px 0;
+}
+
+.auth-footer {
+  text-align:center;
+  margin-top:25px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* DASHBOARD */
+
+.topbar {
+  background:var(--burgundy);
+  color:white;
+  padding:25px 22px 30px;
+  border-radius:0 0 25px 25px;
+}
+
+.top-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.top-logo {
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:3px;
+  color:var(--pink);
+}
+
+.profile-circle {
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#ffffff20;
+  display:grid;
+  place-items:center;
+  font-weight:700;
+}
+
+.greeting {
+  margin-top:30px;
+  font-size:14px;
+  color:#f4dbe4;
+}
+
+.greeting h2 {
+  font-size:23px;
+  color:white;
+  margin-top:5px;
+}
+
+.wallet {
+  margin:22px;
+  padding:23px;
+  background:linear-gradient(135deg,#f75cae,#d93691);
+  border-radius:20px;
+  color:white;
+}
+
+.wallet-label {font-size:13px}
+
+.balance {
+  font-size:32px;
+  font-weight:800;
+  margin:12px 0 20px;
+}
+
+.wallet button {
+  background:white;
+  color:var(--burgundy);
+  border-radius:10px;
+  padding:12px 17px;
+  font-weight:700;
+}
+
+.content {padding:5px 22px 110px}
+
+.section-title {
+  font-size:17px;
+  font-weight:800;
+  margin:25px 0 15px;
+}
+
+.services {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px;
+}
+
+.service {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:20px 15px;
+  text-align:left;
+  min-height:115px;
+}
+
+.service-icon {
+  width:42px;
+  height:42px;
+  background:var(--light);
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  font-size:21px;
+  margin-bottom:12px;
+}
+
+.service strong {
+  display:block;
+  color:var(--burgundy);
+  font-size:14px;
+}
+
+.service small {
+  color:var(--muted);
+  display:block;
+  margin-top:5px;
+}
+
+.transaction {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+  font-size:13px;
+}
+
+.transaction small {
+  display:block;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.bottom-nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:white;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  padding:14px 5px calc(14px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav button {
+  background:none;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.bottom-nav button span {
+  display:block;
+  font-size:21px;
+  margin-bottom:5px;
+}
+
+.bottom-nav button.selected {color:#d93691}
+
+/* SERVICE PAGES */
+
+.page {
+  padding:28px 22px;
+  max-width:470px;
+  margin:auto;
+}
+
+.back {
+  background:var(--light);
+  color:var(--burgundy);
+  padding:11px 16px;
+  border-radius:10px;
+  margin-bottom:30px;
+}
+
+.notice {
+  background:#fff0f7;
+  padding:15px;
+  border-radius:12px;
+  font-size:12px;
+  color:#873456;
+  line-height:1.6;
+  margin-top:20px;
+}
+
+.empty {
+  color:var(--muted);
+  font-size:13px;
+  padding:20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+
+<section id="splash" class="screen splash active">
+  <div class="brand-symbol">SN</div>
+  <div class="brand-name">SN DATA</div>
+  <div class="tagline">BEYOND CONNECTIVITY</div>
+  <div class="splash-line"></div>
+</section>
+
+<!-- LOGIN -->
+
+<section id="login" class="screen">
+  <div class="auth">
+    <div class="mini-brand">SN <span>DATA</span></div>
+
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in to your SN DATA account.</p>
+
+    <div class="field">
+      <label>Phone number</label>
+      <input id="phone" type="tel" placeholder="Enter your phone number">
+    </div>
+
+    <div class="field">
+      <label>4-digit login PIN</label>
+      <input id="pin" type="password" inputmode="numeric"
+      maxlength="4" placeholder="••••">
+    </div>
+
+    <button class="text-button" onclick="forgotPin()">
+      Forgot PIN?
+    </button>
+
+    <button class="primary" onclick="loginDemo()">
+      Sign In
+    </button>
+
+    <div class="auth-footer">
+      New to SN DATA?
+      <button class="text-button" onclick="show('register')">
+        Create Account
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+
+<section id="register" class="screen">
+  <div class="auth">
+    <div class="mini-brand">SN <span>DATA</span></div>
+
+    <h1>Create account</h1>
+    <p class="subtitle">Join SN DATA and stay connected.</p>
+
+    <div class="field">
+      <label>Full name</label>
+      <input id="fullname" placeholder="Your full name">
+    </div>
+
+    <div class="field">
+      <label>Phone number</label>
+      <input id="newphone" type="tel" placeholder="Phone number">
+    </div>
+
+    <div class="field">
+      <label>Create 4-digit PIN</label>
+      <input id="newpin" type="password" inputmode="numeric"
+      maxlength="4" placeholder="••••">
+    </div>
+
+    <button class="primary" onclick="registerDemo()">
+      Continue
+    </button>
+
+    <div class="auth-footer">
+      Already registered?
+      <button class="text-button" onclick="show('login')">
+        Sign In
+      </button>
+    </div>
+
+    <p class="notice">
+      Actual registration will require phone OTP verification
+      and secure account creation on the backend.
+    </p>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="screen">
+
+  <header class="topbar">
+    <div class="top-row">
+      <div class="top-logo">SN DATA</div>
+      <div class="profile-circle">SN</div>
+    </div>
+
+    <div class="greeting">
+      Welcome to SN DATA,
+      <h2 id="customerName">Customer 👋</h2>
+    </div>
+  </header>
+
+  <div class="wallet">
+    <div class="wallet-label">Wallet balance</div>
+    <div class="balance">₦<span id="balance">0.00</span></div>
+    <button onclick="openPage('fund')">+ Fund Wallet</button>
+  </div>
+
+  <main class="content">
+
+    <div class="section-title">What would you like to do?</div>
+
+    <div class="services">
+
+      <button class="service" onclick="openPage('data')">
+        <div class="service-icon">📶</div>
+        <strong>Buy Data</strong>
+        <small>All networks</small>
+      </button>
+
+      <button class="service" onclick="openPage('airtime')">
+        <div class="service-icon">📱</div>
+        <strong>Buy Airtime</strong>
+        <small>Instant top-up</small>
+      </button>
+
+      <button class="service" onclick="openPage('history')">
+        <div class="service-icon">📄</div>
+        <strong>Transactions</strong>
+        <small>View your activity</small>
+      </button>
+
+      <button class="service" onclick="openPage('profile')">
+        <div class="service-icon">👤</div>
+        <strong>My Profile</strong>
+        <small>Account settings</small>
+      </button>
+
+    </div>
+
+    <div class="section-title">Recent transactions</div>
+    <div id="recent">
+      <p class="empty">Your transactions will appear here.</p>
+    </div>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="selected" onclick="show('dashboard')">
+      <span>⌂</span>Home
+    </button>
+    <button onclick="openPage('data')">
+      <span>◉</span>Data
+    </button>
+    <button onclick="openPage('airtime')">
+      <span>▤</span>Airtime
+    </button>
+    <button onclick="openPage('history')">
+      <span>◷</span>History
+    </button>
+    <button onclick="openPage('profile')">
+      <span>♙</span>Profile
+    </button>
+  </nav>
+</section>
+
+<!-- FUND WALLET -->
+
+<section id="fund" class="screen">
+  <div class="page">
+    <button class="back" onclick="show('dashboard')">← Back</button>
+    <h1>Fund Wallet</h1>
+    <p class="subtitle">Add money to your SN DATA wallet.</p>
+
+    <div class="field">
+      <label>Amount (₦)</label>
+      <input type="number" placeholder="Enter amount">
+    </div>
+
+    <button class="primary" onclick="paymentNotice()">
+      Continue to Payment
+    </button>
+
+    <p class="notice">
+      Bank transfer and card payment will be connected
+      through a verified payment provider before launch.
+      No real payment is processed in this preview.
+    </p>
+  </div>
+</section>
+
+<!-- BUY DATA -->
+
+<section id="data" class="screen">
+  <div class="page">
+    <button class="back" onclick="show('dashboard')">← Back</button>
+    <h1>Buy Data</h1>
+    <p class="subtitle">Choose your network and data plan.</p>
+
+    <div class="field">
+      <label>Network</label>
+      <select>
+        <option>Select network</option>
+        <option>MTN</option>
+        <option>Airtel</option>
+        <option>Glo</option>
+        <option>9mobile</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Recipient phone number</label>
+      <input type="tel" placeholder="080XXXXXXXX">
+    </div>
+
+    <div class="field">
+      <label>Data type</label>
+      <select>
+        <option>Select data type</option>
+        <option>SME</option>
+        <option>Corporate Gifting</option>
+        <option>Regular Gifting</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Data plan</label>
+      <select>
+        <option>Select a data plan</option>
+      </select>
+    </div>
+
+    <button class="primary" onclick="paymentNotice()">
+      Continue
+    </button>
+    <p class="notice">
+      Actual data plans and prices will load from the selected
+      supplier API after integration.
+    </p>
+  </div>
+</section>
+
+<!-- BUY AIRTIME -->
+
+<section id="airtime" class="screen">
+  <div class="page">
+    <button class="back" onclick="show('dashboard')">← Back</button>
+    <h1>Buy Airtime</h1>
+    <p class="subtitle">Recharge any supported network.</p>
+
+    <div class="field">
+      <label>Network</label>
+      <select>
+        <option>Select network</option>
+        <option>MTN</option>
+        <option>Airtel</option>
+        <option>Glo</option>
+        <option>9mobile</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Phone number</label>
+      <input type="tel" placeholder="080XXXXXXXX">
+    </div>
+
+    <div class="field">
+      <label>Amount (₦)</label>
+      <input type="number" placeholder="Enter amount">
+    </div>
+
+    <button class="primary" onclick="paymentNotice()">
+      Continue
+    </button>
+  </div>
+</section>
+
+<!-- HISTORY -->
+
+<section id="history" class="screen">
+  <div class="page">
+    <button class="back" onclick="show('dashboard')">← Back</button>
+    <h1>Transactions</h1>
+    <p class="subtitle">Your transaction history.</p>
+    <div id="allTransactions">
+      <p class="empty">No transactions yet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+
+<section id="profile" class="screen">
+  <div class="page">
+    <button class="back" onclick="show('dashboard')">← Back</button>
+    <h1>My Profile</h1>
+    <p class="subtitle">Your account information.</p>
+
+    <div class="field">
+      <label>Name</label>
+      <input id="profileName" readonly>
+    </div>
+
+    <div class="field">
+      <label>Phone number</label>
+      <input id="profilePhone" readonly>
+    </div>
+
+    <button class="primary" onclick="show('login')">
+      Log Out
+    </button>
+
+    <p class="notice">
+      Need help? Customer support will be available here
+      when the support system is connected.
+    </p>
+  </div>
+</section>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s =>
+    s.classList.remove('active')
+  );
+  document.getElementById(id).classList.add('active');
+}
+
+setTimeout(() => show('login'), 3000);
+
+let customer = {
+  name:'Customer',
+  phone:'',
+  balance:0
+};
+
+function loginDemo() {
+  const phone = document.getElementById('phone').value.trim();
+  const pin = document.getElementById('pin').value.trim();
+
+  if (!phone || !/^\d{4}$/.test(pin)) {
+    alert('Enter your phone number and a 4-digit PIN.');
+    return;
+  }
+
+  customer.phone = phone;
+  openDashboard();
+}
+
+function registerDemo() {
+  const name = document.getElementById('fullname').value.trim();
+  const phone = document.getElementById('newphone').value.trim();
+  const pin = document.getElementById('newpin').value.trim();
+
+  if (!name || !phone || !/^\d{4}$/.test(pin)) {
+    alert('Please complete all fields and enter a 4-digit PIN.');
+    return;
+  }
+
+  customer.name = name;
+  customer.phone = phone;
+
+  alert('Preview only: real OTP verification will be added.');
+  openDashboard();
+}
+
+function openDashboard() {
+  document.getElementById('customerName').textContent =
+    customer.name;
+
+  document.getElementById('profileName').value =
+    customer.name;
+
+  document.getElementById('profilePhone').value =
+    customer.phone;
+
+  show('dashboard');
+}
+
+function openPage(id) {
+  show(id);
+}
+
+function paymentNotice() {
+  alert('This is a design preview. Payment and supplier services are not connected yet.');
+}
+
+function forgotPin() {
+  alert('Secure phone OTP PIN recovery will be added to the backend.');
+}
+</script>
+
+</body>
+</html>
