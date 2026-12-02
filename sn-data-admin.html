@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SN DATA | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--wine:#4b102c;--wine2:#68183d;--pink:#f3a5c4;--light:#fff4f8;--white:#fff;--text:#30232a;--muted:#8c7b83;--border:#f0dce5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff8fb;color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#loginScreen{min-height:100vh;display:grid;place-items:center;padding:22px}
+.login-card{background:white;width:100%;max-width:390px;padding:30px;border-radius:20px;box-shadow:0 12px 45px #4b102c14}
+.brand{text-align:center;color:var(--wine);font-weight:900;font-size:28px;letter-spacing:1px}
+.brand small{display:block;font-size:10px;letter-spacing:4px;color:#b65b83;margin-top:7px}
+.login-card h2{text-align:center;margin:28px 0 8px}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:25px}
+label{display:block;font-size:12px;font-weight:bold;margin:14px 0 7px}
+input,select{width:100%;padding:13px;border:1px solid var(--border);border-radius:10px;background:#fff;outline:none}
+input:focus,select:focus{border-color:var(--pink)}
+.primary{border:0;background:var(--wine);color:white;padding:13px 17px;border-radius:10px;font-weight:bold}
+.primary:hover{background:var(--wine2)}
+.full{width:100%;margin-top:18px}
+.error{color:#c02c55;font-size:13px;margin-top:12px}
+#app{min-height:100vh}
+.topbar{height:65px;background:var(--wine);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+.topbrand{font-weight:900;letter-spacing:1px}
+.topbrand span{color:#ffb5d0}
+.top-actions{display:flex;align-items:center;gap:12px;font-size:12px}
+.logout{background:#ffffff20;border:1px solid #ffffff55;color:white;padding:8px 12px;border-radius:8px}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:220px;background:white;border-right:1px solid var(--border);padding:20px 12px;flex-shrink:0}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;padding:10px}
+.nav{display:block;width:100%;border:0;background:transparent;text-align:left;padding:13px 12px;border-radius:9px;color:#66545d;margin:3px 0;font-size:13px}
+.nav.active,.nav:hover{background:var(--light);color:var(--wine);font-weight:bold}
+.main{padding:25px;width:100%;max-width:1400px;margin:auto}
+.page-title{font-size:23px;color:var(--wine);font-weight:800;margin:0 0 6px}
+.page-sub{font-size:13px;color:var(--muted);margin:0 0 23px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--border);border-radius:15px;padding:18px}
+.stat small{color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:25px;color:var(--wine);margin-top:12px;overflow-wrap:anywhere}
+.panel{background:white;border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:18px;overflow:hidden}
+.panel h3{margin:0 0 15px;color:var(--wine);font-size:16px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:12px}
+th,td{padding:13px 10px;border-bottom:1px solid #f4e8ee;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+td{color:#51434a}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input{max-width:260px}
+.toolbar button{margin:0}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#fceaf2;color:#8e3158;font-size:10px}
+.tag.good{background:#e9f8ef;color:#247444}
+.tag.bad{background:#fff0ed;color:#b34637}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .wide{grid-column:1/-1}
+.notice{font-size:12px;color:var(--muted);line-height:1.6}
+.mobile-menu{display:none;background:#ffffff20;border:1px solid #ffffff55;color:white;padding:8px 10px;border-radius:8px}
+@media(max-width:800px){
+.layout{display:block}
+.sidebar{display:none;width:100%;border-right:0;border-bottom:1px solid var(--border);padding:10px}
+.sidebar.open{display:block}
+.mobile-menu{display:block}
+.main{padding:17px 13px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{padding:14px}
+.stat strong{font-size:21px}
+.topbar{padding:0 12px}
+.top-actions{gap:7px}
+.form-grid{grid-template-columns:1fr}
+.form-grid .wide{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<section id="loginScreen">
+<div class="login-card">
+<div class="brand">SN DATA<small>BEYOND CONNECTIVITY</small></div>
+<h2>Admin Login</h2>
+<p class="sub">Secure access to your administration panel</p>
+<form id="loginForm">
+<label>Email address</label>
+<input id="email" type="email" placeholder="Admin email" required autocomplete="username">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password" required autocomplete="current-password">
+<button class="primary full" id="loginButton">Sign in</button>
+<div id="loginError" class="error"></div>
+</form>
+</div>
+</section>
+<section id="app" class="hidden">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:10px">
+<button class="mobile-menu" id="menuButton">☰</button>
+<div class="topbrand">SN <span>DATA</span></div>
+</div>
+<div class="top-actions">
+<span id="adminLabel">Administrator</span>
+<button class="logout" id="logoutButton">Log out</button>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="nav-label">MAIN MENU</div>
+<button class="nav active" data-page="overview">▦ &nbsp; Overview</button>
+<button class="nav" data-page="customers">♙ &nbsp; Customers</button>
+<button class="nav" data-page="transactions">↔ &nbsp; Transactions</button>
+<button class="nav" data-page="funding">₦ &nbsp; Wallet Funding</button>
+<div class="nav-label">MANAGEMENT</div>
+<button class="nav" data-page="plans">▤ &nbsp; Plans & Prices</button>
+<button class="nav" data-page="networks">◉ &nbsp; Networks</button>
+<button class="nav" data-page="settings">⚙ &nbsp; Settings</button>
+</aside>
+<main class="main"><div id="pageContent"></div></main>
+</div>
+</section>
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+let db=null,currentAdmin=null,currentRole="",currentPage="overview";
+const $=id=>document.getElementById(id);
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(value){return "₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function showError(message){$("loginError").textContent=message;}
+function isManager(){return currentRole==="owner"||currentRole==="manager";}
+async function connect(){
+if(SUPABASE_URL.includes("YOUR_")||SUPABASE_ANON_KEY.includes("YOUR_")){showError("Add your Supabase Project URL and publishable key in the code first.");return false;}
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);return true;
+}
+$("loginForm").addEventListener("submit",async event=>{
+event.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="Checking...";showError("");
+try{
+if(!db&&!(await connect()))return;
+const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+if(error)throw error;
+const {data:admin,error:adminError}=await db.from("admins").select("role").eq("user_id",data.user.id).maybeSingle();
+if(adminError)throw adminError;
+if(!admin){await db.auth.signOut();throw new Error("This account does not have SN DATA admin access.");}
+currentAdmin=data.user;currentRole=admin.role;$("adminLabel").textContent=data.user.email+" · "+admin.role;
+$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");await loadPage("overview");
+}catch(error){showError(error.message||"Login failed. Please try again.");}
+finally{$("loginButton").disabled=false;$("loginButton").textContent="Sign in";}
+});
+$("logoutButton").addEventListener("click",async()=>{
+if(db)await db.auth.signOut();currentAdmin=null;currentRole="";$("app").classList.add("hidden");$("loginScreen").classList.remove("hidden");
+});
+$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
+document.querySelectorAll(".nav").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");$("sidebar").classList.remove("open");loadPage(button.dataset.page);
+});
+});
+async function countRows(table){
+const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+if(error)throw error;return count||0;
+}
+function heading(title,subtitle){return `<h1 class="page-title">${title}</h1><p class="page-sub">${subtitle}</p>`;}
+async function loadPage(page){
+currentPage=page;const content=$("pageContent");content.innerHTML=`<div class="panel">Loading...</div>`;
+try{
+if(page==="overview")await overviewPage(content);
+if(page==="customers")await customersPage(content);
+if(page==="transactions")await transactionsPage(content);
+if(page==="funding")await fundingPage(content);
+if(page==="plans")await plansPage(content);
+if(page==="networks")await networksPage(content);
+if(page==="settings")await settingsPage(content);
+}catch(error){content.innerHTML=heading("Something went wrong","The requested records could not be loaded.")+`<div class="panel error">${esc(error.message)}</div>`;}
+}
+async function overviewPage(el){
+const [customers,transactions,funding,plans]=await Promise.all([countRows("profiles"),countRows("transactions"),countRows("funding"),countRows("plans")]);
+const {data:recent,error}=await db.from("transactions").select("reference,type,phone,amount,status,created_at").order("created_at",{ascending:false}).limit(6);
+if(error)throw error;
+el.innerHTML=heading("Overview","Welcome to your SN DATA administration dashboard.")+
+`<div class="cards">
+<div class="stat"><small>Total customers</small><strong>${customers}</strong></div>
+<div class="stat"><small>Transactions</small><strong>${transactions}</strong></div>
+<div class="stat"><small>Funding records</small><strong>${funding}</strong></div>
+<div class="stat"><small>Data plans</small><strong>${plans}</strong></div>
+</div>
+<div class="panel"><h3>Recent transactions</h3>${transactionTable(recent)}</div>
+<p class="notice">These figures come from your database. They are record counts, not verified revenue or available wallet funds.</p>`;
+}
+function transactionTable(rows){
+if(!rows||!rows.length)return `<div class="empty">No transaction records found.</div>`;
+return `<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Phone</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
+${rows.map(r=>`<tr><td>${esc(r.reference)}</td><td>${esc(r.type)}</td><td>${esc(r.phone)}</td><td>${money(r.amount)}</td><td><span class="tag ${r.status==="successful"?"good":r.status==="failed"?"bad":""}">${esc(r.status)}</span></td><td>${r.created_at?new Date(r.created_at).toLocaleString():"—"}</td></tr>`).join("")}
+</tbody></table></div>`;
+}
+async function customersPage(el){
+const {data,error}=await db.from("profiles").select("id,phone,full_name,created_at").order("created_at",{ascending:false}).limit(200);
+if(error)throw error;
+el.innerHTML=heading("Customers","Customer accounts registered in SN DATA.")+
+`<div class="panel"><div class="toolbar"><h3>Customer list</h3><input id="customerSearch" placeholder="Search name or phone"></div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Customer ID</th><th>Joined</th></tr></thead><tbody id="customerRows">
+${data.map(r=>`<tr><td>${esc(r.full_name||"—")}</td><td>${esc(r.phone||"—")}</td><td>${esc(r.id)}</td><td>${r.created_at?new Date(r.created_at).toLocaleDateString():"—"}</td></tr>`).join("")||`<tr><td colspan="4">No customers found.</td></tr>`}
+</tbody></table></div></div>`;
+$("customerSearch").addEventListener("input",e=>{
+const term=e.target.value.toLowerCase();
+document.querySelectorAll("#customerRows tr").forEach(row=>{row.style.display=row.textContent.toLowerCase().includes(term)?"":"none";});
+});
+}
+async function transactionsPage(el){
+const {data,error}=await db.from("transactions").select("reference,type,phone,amount,status,created_at").order("created_at",{ascending:false}).limit(200);
+if(error)throw error;
+el.innerHTML=heading("Transactions","Review customer data and airtime transaction records.")+`<div class="panel"><h3>Transaction history</h3>${transactionTable(data)}</div>`;
+}
+async function fundingPage(el){
+const {data,error}=await db.from("funding").select("provider_ref,user_id,amount,method,status,created_at").order("created_at",{ascending:false}).limit(200);
+if(error)throw error;
+el.innerHTML=heading("Wallet funding","Review payment and wallet funding records.")+
+`<div class="panel"><h3>Funding records</h3>
+${data.length?`<div class="table-wrap"><table><thead><tr><th>Provider reference</th><th>Customer ID</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody>
+${data.map(r=>`<tr><td>${esc(r.provider_ref)}</td><td>${esc(r.user_id)}</td><td>${money(r.amount)}</td><td>${esc(r.method)}</td><td>${esc(r.status)}</td><td>${r.created_at?new Date(r.created_at).toLocaleString():"—"}</td></tr>`).join("")}
+</tbody></table></div>`:`<div class="empty">No funding records found.</div>`}
+</div><p class="notice">This page is for viewing records only. Payment verification and wallet credits must be performed by secure server-side code.</p>`;
+}
+async function plansPage(el){
+const {data,error}=await db.from("plans").select("id,network,category,name,cost_price,selling_price,active,supplier_plan_code").order("id",{ascending:false});
+if(error)throw error;
+el.innerHTML=heading("Plans & Prices","Manage the data plans displayed to customers.")+
+`<div class="panel"><div class="toolbar"><h3>Data catalogue</h3>${isManager()?`<button class="primary" id="addPlan">+ Add plan</button>`:""}</div>
+${data.length?`<div class="table-wrap"><table><thead><tr><th>Plan</th><th>Network</th><th>Category</th><th>Cost</th><th>Price</th><th>Status</th></tr></thead><tbody>
+${data.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.network)}</td><td>${esc(r.category)}</td><td>${money(r.cost_price)}</td><td>${money(r.selling_price)}</td><td>${r.active?"Active":"Inactive"}</td></tr>`).join("")}
+</tbody></table></div>`:`<div class="empty">No data plans have been added yet.</div>`}
+</div><p class="notice">Only owner and manager accounts can add plans. Confirm supplier plan codes and prices before activating a real product.</p>`;
+if(isManager())$("addPlan").addEventListener("click",addPlan);
+}
+async function addPlan(){
+const name=prompt("Enter the plan name:");if(!name||!name.trim())return;
+const network=prompt("Enter network code: MTN, AIRTEL, GLO or 9MOBILE");if(!network)return;
+const category=prompt("Enter category: SME, Corporate Gifting or Regular Gifting");
+if(!["SME","Corporate Gifting","Regular Gifting"].includes(category)){alert("Please enter one of the three listed categories exactly.");return;}
+const cost=Number(prompt("Enter supplier cost in naira:"));
+const price=Number(prompt("Enter customer selling price in naira:"));
+const code=prompt("Enter supplier plan code, or leave blank if not assigned yet:")||null;
+if(!Number.isFinite(cost)||!Number.isFinite(price)||cost<0||price<0){alert("Enter valid non-negative prices.");return;}
+const {error}=await db.from("plans").insert({name:name.trim(),network:network.trim().toUpperCase(),category,cost_price:cost,selling_price:price,supplier_plan_code:code,active:false});
+if(error){alert("Could not add plan: "+error.message);return;}
+alert("Plan saved as inactive. Review it before activating.");loadPage("plans");
+}
+async function networksPage(el){
+const {data,error}=await db.from("networks").select("code,name,active").order("name");
+if(error)throw error;
+el.innerHTML=heading("Networks","View the mobile networks configured for SN DATA.")+
+`<div class="panel"><h3>Available networks</h3><div class="table-wrap"><table><thead><tr><th>Code</th><th>Network</th><th>Status</th></tr></thead><tbody>
+${data.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td><span class="tag ${r.active?"good":"bad"}">${r.active?"Active":"Inactive"}</span></td></tr>`).join("")}
+</tbody></table></div></div>
+<p class="notice">A network being listed here does not mean a supplier connection is active. Confirm supplier support before selling any plan.</p>`;
+}
+async function settingsPage(el){
+const {data,error}=await db.from("settings").select("key,value,updated_at").order("key");
+if(error)throw error;
+el.innerHTML=heading("Settings","View application settings stored in your database.")+
+`<div class="panel"><h3>Current settings</h3>
+${data.length?`<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Last updated</th></tr></thead><tbody>
+${data.map(r=>`<tr><td>${esc(r.key)}</td><td>${esc(r.value)}</td><td>${r.updated_at?new Date(r.updated_at).toLocaleString():"—"}</td></tr>`).join("")}
+</tbody></table></div>`:`<div class="empty">No settings have been added.</div>`}
+</div><p class="notice">Secret keys, supplier credentials and payment secrets must never be stored in this table or exposed in browser code.</p>`;
+}
+async function restoreSession(){
+if(!(await connect()))return;
+const {data,error}=await db.auth.getSession();if(error||!data.session)return;
+const user=data.session.user;
+const {data:admin,error:adminError}=await db.from("admins").select("role").eq("user_id",user.id).maybeSingle();
+if(adminError||!admin){await db.auth.signOut();return;}
+currentAdmin=user;currentRole=admin.role;$("adminLabel").textContent=user.email+" · "+admin.role;
+$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");await loadPage("overview");
+}
+restoreSession();
+</script>
+</body>
+</html>
