@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stephenie Nova Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:#fff0f6;color:#54243b;font-family:Arial,sans-serif}
@@ -21,11 +22,18 @@ button:disabled{opacity:.5}
 .product img{width:75px;height:75px;object-fit:cover;border-radius:9px}
 .product-info{flex:1;min-width:0}
 .small{font-size:13px;color:#81546b}
-#message{white-space:pre-wrap;font-size:14px}
 .preview{display:flex;gap:8px;flex-wrap:wrap}
 .preview img{width:75px;height:75px;object-fit:cover;border-radius:8px}
+.color-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.color-option{display:flex;align-items:center;gap:8px;border:1px solid #f0d4e1;padding:10px;border-radius:10px;font-size:13px}
+.color-option input{width:17px;height:17px;margin:0;accent-color:#d63384}
+.swatch{width:19px;height:19px;border-radius:50%;border:1px solid #ccc;flex-shrink:0}
+.color-list{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.color-dot{width:20px;height:20px;border-radius:50%;border:1px solid #ccc}
+#message{white-space:pre-wrap;font-size:14px}
 </style>
 </head>
+
 <body>
 <main>
 <h1>Stephenie Nova 👑</h1>
@@ -39,28 +47,42 @@ button:disabled{opacity:.5}
 </section>
 
 <div id="dashboard" hidden>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
-  <a href="https://h25wkfrpg6-source.github.io/stephenie-nova/admin-board.html"
-     style="background:#d94d8b;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold;">
-    Switch to Stephenie Nova
-  </a>
 
-  <a href="https://h25wkfrpg6-source.github.io/stephenie-nova/sn-data-admin.html"
-     style="background:#4b102c;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold;">
-    Switch to SN DATA
-  </a>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0">
+<a href="https://h25wkfrpg6-source.github.io/stephenie-nova/admin-board.html"
+style="background:#d94d8b;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold">
+Switch to Stephenie Nova
+</a>
+
+<a href="https://h25wkfrpg6-source.github.io/stephenie-nova/sn-data-admin.html"
+style="background:#4b102c;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold">
+Switch to SN DATA
+</a>
 </div>
 
 <section class="card">
 <h2 id="formTitle">Add a product</h2>
+
 <input id="name" placeholder="Product name">
 <input id="price" type="number" placeholder="Selling price (₦)">
 <input id="oldPrice" type="number" placeholder="Old price (₦)">
+
+<h3>Available colours</h3>
+<p class="small">Select all colours available for this product.</p>
+
+<div id="colorOptions" class="color-options"></div>
+
+<p id="colorStatus" class="small">No colours selected.</p>
+
+<hr style="border:0;border-top:1px solid #f1dce6">
+
 <p><b>Product photos</b></p>
-<p class="small">Choose photos one at a time.</p>
+<p class="small">Choose photos one at a time. Existing photos stay when editing unless you select new ones.</p>
+
 <input id="photos" type="file" accept="image/*">
 <div id="photoStatus" class="small">No new photos selected.</div>
 <div id="preview" class="preview"></div>
+
 <button id="saveBtn">Save product</button>
 <button class="secondary" id="cancelBtn">Cancel / Clear form</button>
 </section>
@@ -69,6 +91,7 @@ button:disabled{opacity:.5}
 <h2>Your products</h2>
 <div id="products">Loading products...</div>
 </section>
+
 <button class="secondary" id="logoutBtn">Log out</button>
 </div>
 
@@ -80,44 +103,99 @@ const SUPABASE_URL = "https://cooqdliqzjbscfmtheaw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lgD_zM6qWYok7MSSgnZ3bQ_N935oE5h";
 const ADMIN_UID = "377dbb00-efe7-4b1f-8033-fbde10308f2a";
 
-const $=id=>document.getElementById(id);
-const message=t=>$("message").textContent=t;
+const $ = id => document.getElementById(id);
+const message = t => $("message").textContent = t;
 
-if(!window.supabase){
- message("Dashboard could not load. Please refresh and try again.");
+if (!window.supabase) {
+ message("Dashboard could not load. Please refresh.");
  throw new Error("Supabase library did not load");
 }
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let selectedFiles=[];
-let editingId=null;
-let currentProducts=[];
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const starterProducts=[
-{name:"Crossbody Chain Bag",price:9500,old_price:12500,images:[
-"https://i.postimg.cc/dh0nMqpj/IMG-5526.jpg",
-"https://i.postimg.cc/MnGtkWNb/IMG-5527.jpg",
-"https://i.postimg.cc/4Y3wCJqp/IMG-5528.jpg",
-"https://i.postimg.cc/bsgLFGC9/IMG-5529.jpg"]},
-{name:"Shoulder Bag",price:8500,old_price:11500,images:[
-"https://i.postimg.cc/4xtMr9JF/IMG-5556.png"]},
-{name:"Luxury Coach Tote Bag",price:13000,old_price:16000,images:[
-"https://i.postimg.cc/grQ8HjwC/IMG-5550.jpg",
-"https://i.postimg.cc/6TyCZnQm/IMG-5551.jpg"]},
-{name:"Fur Tote Bag",price:7500,old_price:10500,images:[
-"https://i.postimg.cc/h4kNMsnL/IMG-5555.png"]}
+let selectedFiles = [];
+let selectedColors = [];
+let editingId = null;
+let currentProducts = [];
+
+const colorChoices = [
+ {name:"Black",hex:"#171717"},
+ {name:"White",hex:"#ffffff"},
+ {name:"Brown",hex:"#795548"},
+ {name:"Cream",hex:"#fff1d6"},
+ {name:"Beige",hex:"#d8c1a0"},
+ {name:"Pink",hex:"#f4a6c1"},
+ {name:"Red",hex:"#e53935"},
+ {name:"Blue",hex:"#2875d0"},
+ {name:"Green",hex:"#26965b"},
+ {name:"Grey",hex:"#929292"},
+ {name:"Silver",hex:"#c0c0c0"},
+ {name:"Gold",hex:"#d6ad45"},
+ {name:"Purple",hex:"#873bb5"}
 ];
 
+function renderColorOptions(){
+ $("colorOptions").innerHTML = colorChoices.map(c => `
+ <label class="color-option">
+ <input type="checkbox" value="${c.name}">
+ <span class="swatch" style="background:${c.hex}"></span>
+ <span>${c.name}</span>
+ </label>
+ `).join("");
+
+ $("colorOptions").addEventListener("change", e => {
+  if(e.target.type !== "checkbox") return;
+
+  const value = e.target.value;
+
+  if(e.target.checked){
+   if(!selectedColors.includes(value)) selectedColors.push(value);
+  }else{
+   selectedColors = selectedColors.filter(c => c !== value);
+  }
+
+  updateColorStatus();
+ });
+}
+
+function updateColorStatus(){
+ $("colorStatus").textContent = selectedColors.length
+ ? "Selected colours: " + selectedColors.join(", ")
+ : "No colours selected.";
+}
+
+function setColors(colors){
+ selectedColors = Array.isArray(colors) ? [...colors] : [];
+
+ $("colorOptions").querySelectorAll("input").forEach(input => {
+  input.checked = selectedColors.includes(input.value);
+ });
+
+ updateColorStatus();
+}
+
+function colorDots(colors){
+ if(!Array.isArray(colors) || !colors.length) return "";
+
+ return `<div class="color-list">` +
+ colors.map(name => {
+  const color = colorChoices.find(c => c.name === name);
+  return `<span class="color-dot"
+  title="${esc(name)}"
+  style="background:${color ? color.hex : "#ccc"}"></span>`;
+ }).join("") + `</div>`;
+}
+
 function getImages(p){
- if(Array.isArray(p.images))return p.images;
- if(typeof p.images==="string"){
+ if(Array.isArray(p.images)) return p.images;
+ if(typeof p.images === "string"){
   try{return JSON.parse(p.images)}catch(e){}
  }
- return p.image_url?[p.image_url]:[];
+ return p.image_url ? [p.image_url] : [];
 }
 
 function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
+ return String(s ?? "").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
@@ -126,201 +204,316 @@ async function timed(promise){
  return Promise.race([
   promise,
   new Promise((_,reject)=>setTimeout(
-   ()=>reject(new Error("Request timed out. Check your internet and try again.")),20000
+   ()=>reject(new Error("Request timed out. Check your internet.")),20000
   ))
  ]);
 }
 
 async function showDashboard(){
- const result=await timed(db.auth.getUser());
- const user=result.data.user;
- if(!user||user.id!==ADMIN_UID){
-  $("loginCard").hidden=false;
-  $("dashboard").hidden=true;
+ const result = await timed(db.auth.getUser());
+ const user = result.data.user;
+
+ if(!user || user.id !== ADMIN_UID){
+  $("loginCard").hidden = false;
+  $("dashboard").hidden = true;
   message("This account is not authorised for the admin dashboard.");
   return;
  }
- $("loginCard").hidden=true;
- $("dashboard").hidden=false;
+
+ $("loginCard").hidden = true;
+ $("dashboard").hidden = false;
  await loadProducts();
 }
 
-$("loginBtn").onclick=async()=>{
- const btn=$("loginBtn");
- btn.disabled=true;
+$("loginBtn").onclick = async()=>{
+ const btn = $("loginBtn");
+ btn.disabled = true;
  message("Logging in...");
+
  try{
-  if(!navigator.onLine)throw new Error("Your internet connection is offline.");
-  const result=await timed(db.auth.signInWithPassword({
+  if(!navigator.onLine) throw new Error("Your internet connection is offline.");
+
+  const result = await timed(db.auth.signInWithPassword({
    email:$("email").value.trim(),
    password:$("password").value
   }));
-  if(result.error)throw result.error;
+
+  if(result.error) throw result.error;
+
   message("");
   await showDashboard();
+
  }catch(e){
-  message("Login error: "+(e.message||"Please try again."));
+  message("Login error: " + e.message);
  }finally{
-  btn.disabled=false;
+  btn.disabled = false;
  }
 };
 
-$("logoutBtn").onclick=async()=>{
+$("logoutBtn").onclick = async()=>{
  await db.auth.signOut();
  location.reload();
 };
 
 async function loadProducts(){
- $("products").textContent="Loading products...";
- try{
-  const {data,error}=await timed(db.from("products").select("*"));
-  if(error)throw error;
+ $("products").textContent = "Loading products...";
 
-  if(!data||data.length===0){
-   const seed=starterProducts.map(p=>({...p,image_url:p.images[0],available:true}));
-   const {error:seedError}=await timed(db.from("products").insert(seed));
-   if(seedError)throw seedError;
+ try{
+  const {data,error} = await timed(db.from("products").select("*"));
+  if(error) throw error;
+
+  if(!data || data.length === 0){
+   const seed = [
+    {
+     name:"Crossbody Chain Bag",
+     price:9500,
+     old_price:12500,
+     images:[
+      "https://i.postimg.cc/dh0nMqpj/IMG-5526.jpg",
+      "https://i.postimg.cc/MnGtkWNb/IMG-5527.jpg",
+      "https://i.postimg.cc/4Y3wCJqp/IMG-5528.jpg",
+      "https://i.postimg.cc/bsgLFGC9/IMG-5529.jpg"
+     ]
+    },
+    {
+     name:"Shoulder Bag",
+     price:8500,
+     old_price:11500,
+     images:["https://i.postimg.cc/4xtMr9JF/IMG-5556.png"]
+    },
+    {
+     name:"Luxury Coach Tote Bag",
+     price:13000,
+     old_price:16000,
+     images:[
+      "https://i.postimg.cc/grQ8HjwC/IMG-5550.jpg",
+      "https://i.postimg.cc/6TyCZnQm/IMG-5551.jpg"
+     ]
+    },
+    {
+     name:"Fur Tote Bag",
+     price:7500,
+     old_price:10500,
+     images:["https://i.postimg.cc/h4kNMsnL/IMG-5555.png"]
+    }
+   ].map(p=>({
+    ...p,
+    image_url:p.images[0],
+    available:true,
+    colors:[]
+   }));
+
+   const {error:seedError} = await timed(
+    db.from("products").insert(seed)
+   );
+
+   if(seedError) throw seedError;
    return loadProducts();
   }
-  currentProducts=data;
+
+  currentProducts = data;
   renderProducts();
+
  }catch(e){
-  $("products").textContent="Could not load products: "+e.message;
+  $("products").textContent = "Could not load products: " + e.message;
  }
 }
 
 function renderProducts(){
- const area=$("products");
- area.innerHTML="";
+ const area = $("products");
+ area.innerHTML = "";
+
  currentProducts.forEach(p=>{
-  const images=getImages(p);
-  const item=document.createElement("div");
-  item.className="product";
-  item.innerHTML=`
-  <img src="${esc(images[0]||p.image_url||"")}" alt="">
+  const images = getImages(p);
+  const item = document.createElement("div");
+  item.className = "product";
+
+  item.innerHTML = `
+  <img src="${esc(images[0] || p.image_url || "")}" alt="">
   <div class="product-info">
-  <b>${esc(p.name)}</b>
-  <p>₦${Number(p.price||0).toLocaleString()}</p>
-  <p class="small">${images.length} photo(s)</p>
-  <button data-edit="${esc(p.id)}">Edit</button>
-  <button class="delete" data-delete="${esc(p.id)}">Delete</button>
+   <b>${esc(p.name)}</b>
+   <p>₦${Number(p.price || 0).toLocaleString()}</p>
+   <p class="small">${images.length} photo(s)</p>
+   <p class="small">Available colours:</p>
+   ${colorDots(p.colors)}
+   <p class="small">${Array.isArray(p.colors) && p.colors.length ? p.colors.map(esc).join(", ") : "No colours added"}</p>
+   <button data-edit="${esc(p.id)}">Edit</button>
+   <button class="delete" data-delete="${esc(p.id)}">Delete</button>
   </div>`;
+
   area.appendChild(item);
  });
 }
 
 $("products").addEventListener("click",async e=>{
- const edit=e.target.dataset.edit;
- const del=e.target.dataset.delete;
+ const edit = e.target.dataset.edit;
+ const del = e.target.dataset.delete;
 
  if(edit){
-  const p=currentProducts.find(x=>String(x.id)===String(edit));
-  if(!p)return;
-  editingId=p.id;
-  $("formTitle").textContent="Edit product";
-  $("name").value=p.name||"";
-  $("price").value=p.price||"";
-  $("oldPrice").value=p.old_price||"";
-  selectedFiles=[];
-  $("preview").innerHTML="";
-  $("photoStatus").textContent="Existing photos will stay unless you select new ones.";
+  const p = currentProducts.find(x=>String(x.id)===String(edit));
+  if(!p) return;
+
+  editingId = p.id;
+  $("formTitle").textContent = "Edit product";
+  $("name").value = p.name || "";
+  $("price").value = p.price || "";
+  $("oldPrice").value = p.old_price || "";
+
+  setColors(p.colors);
+  selectedFiles = [];
+  $("photos").value = "";
+  $("preview").innerHTML = "";
+  $("photoStatus").textContent = "Existing photos will stay unless you select new ones.";
+
   window.scrollTo({top:0,behavior:"smooth"});
  }
 
  if(del){
-  if(!confirm("Delete this product?"))return;
+  if(!confirm("Delete this product?")) return;
+
   message("Deleting...");
-  const {error}=await db.from("products").delete().eq("id",del);
-  if(error){message("Delete error: "+error.message);return;}
+
+  const {error} = await db.from("products").delete().eq("id",del);
+
+  if(error){
+   message("Delete error: " + error.message);
+   return;
+  }
+
   message("Product deleted.");
   await loadProducts();
  }
 });
 
 $("photos").addEventListener("change",()=>{
- const file=$("photos").files?.[0];
- if(!file)return;
+ const file = $("photos").files?.[0];
+ if(!file) return;
+
  selectedFiles.push(file);
- $("photoStatus").textContent=selectedFiles.length+" new photo(s) selected.";
- const img=document.createElement("img");
- img.src=URL.createObjectURL(file);
+
+ $("photoStatus").textContent =
+ selectedFiles.length + " new photo(s) selected.";
+
+ const img = document.createElement("img");
+ img.src = URL.createObjectURL(file);
  $("preview").appendChild(img);
- $("photos").value="";
+
+ $("photos").value = "";
 });
 
-$("cancelBtn").onclick=()=>{
- editingId=null;
- selectedFiles=[];
- $("name").value="";
- $("price").value="";
- $("oldPrice").value="";
- $("photos").value="";
- $("preview").innerHTML="";
- $("photoStatus").textContent="No new photos selected.";
- $("formTitle").textContent="Add a product";
+$("cancelBtn").onclick = ()=>{
+ editingId = null;
+ selectedFiles = [];
+
+ $("name").value = "";
+ $("price").value = "";
+ $("oldPrice").value = "";
+ $("photos").value = "";
+ $("preview").innerHTML = "";
+
+ $("photoStatus").textContent = "No new photos selected.";
+ $("formTitle").textContent = "Add a product";
+
+ setColors([]);
+
  message("");
 };
 
-$("saveBtn").onclick=async()=>{
- const name=$("name").value.trim();
- const price=Number($("price").value);
- const oldPrice=Number($("oldPrice").value)||0;
- if(!name||!price){
-  message("Enter the product name and selling price.");
+$("saveBtn").onclick = async()=>{
+ const name = $("name").value.trim();
+ const price = Number($("price").value);
+ const oldPrice = Number($("oldPrice").value) || 0;
+
+ if(!name || !price || price <= 0){
+  message("Enter a valid product name and selling price.");
   return;
  }
 
- const btn=$("saveBtn");
- btn.disabled=true;
+ const btn = $("saveBtn");
+ btn.disabled = true;
  message("Saving product...");
 
  try{
-  let images=[];
+  let images = [];
+
   if(editingId){
-   const old=currentProducts.find(p=>String(p.id)===String(editingId));
-   images=getImages(old||{});
+   const old = currentProducts.find(
+    p=>String(p.id)===String(editingId)
+   );
+   images = getImages(old || {});
   }
 
   if(selectedFiles.length){
-   images=[];
+   images = [];
+
    for(let i=0;i<selectedFiles.length;i++){
-    const file=selectedFiles[i];
-    const path=Date.now()+"_"+i+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const {error}=await timed(db.storage.from("product-images").upload(path,file,{upsert:true}));
-    if(error)throw new Error("Photo upload failed: "+error.message);
-    const {data}=db.storage.from("product-images").getPublicUrl(path);
+    const file = selectedFiles[i];
+
+    const path = Date.now() + "_" + i + "_" +
+    file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+    const {error} = await timed(
+     db.storage.from("product-images").upload(
+      path,file,{upsert:true}
+     )
+    );
+
+    if(error) throw new Error("Photo upload failed: " + error.message);
+
+    const {data} = db.storage.from("product-images").getPublicUrl(path);
     images.push(data.publicUrl);
    }
   }
 
-  if(!images.length)throw new Error("This product needs at least one photo.");
-
-  const record={name,price,old_price:oldPrice,images,image_url:images[0],available:true};
-  let result;
-  if(editingId){
-   result=await timed(db.from("products").update(record).eq("id",editingId));
-  }else{
-   result=await timed(db.from("products").insert(record));
+  if(!images.length){
+   throw new Error("This product needs at least one photo.");
   }
-  if(result.error)throw result.error;
 
-  message("Product saved.");
+  const record = {
+   name,
+   price,
+   old_price:oldPrice,
+   images,
+   image_url:images[0],
+   available:true,
+   colors:[...selectedColors]
+  };
+
+  let result;
+
+  if(editingId){
+   result = await timed(
+    db.from("products").update(record).eq("id",editingId)
+   );
+  }else{
+   result = await timed(
+    db.from("products").insert(record)
+   );
+  }
+
+  if(result.error) throw result.error;
+
+  message("Product and colour options saved successfully.");
+
   $("cancelBtn").click();
   await loadProducts();
+
  }catch(e){
-  message("Could not save: "+e.message);
+  message("Could not save: " + e.message);
  }finally{
-  btn.disabled=false;
+  btn.disabled = false;
  }
 };
 
+renderColorOptions();
+
 (async()=>{
  try{
-  const {data,error}=await timed(db.auth.getSession());
-  if(error)throw error;
-  if(data.session)await showDashboard();
+  const {data,error} = await timed(db.auth.getSession());
+  if(error) throw error;
+  if(data.session) await showDashboard();
  }catch(e){
-  message("Dashboard error: "+e.message);
+  message("Dashboard error: " + e.message);
  }
 })();
 </script>
