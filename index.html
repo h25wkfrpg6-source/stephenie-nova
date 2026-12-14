@@ -361,22 +361,18 @@ body{text-rendering:optimizeLegibility}
     <button class="back" data-go="3">← Back</button>
     <div class="logo lux">Stephenie nova</div>
     <h2>Delivery &amp; Payment</h2>
+    <div class="s2" style="margin:10px 0 18px;line-height:1.7">
+      <strong>Delivery information</strong><br>
+      Deliveries take place every Wednesday. Delivery within Anambra State takes approximately 1 day; delivery outside Anambra State takes approximately 2–3 days.<br>
+      Pickup is available any day at Akpaka, Blessed Wisdom School. Please contact us on WhatsApp before coming.
+    </div>
     <p class="s2">Enter your delivery details and complete payment securely below.</p>
     <div class="cart" id="ck-items"></div>
     <div class="tot" id="ck-tot"></div>
     <label>Full name<input id="f-name" type="text" autocomplete="name"></label>
     <label>Phone number<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel"></label>
     <label>State<input id="f-state" type="text" autocomplete="address-level1"></label>
-    <label>Delivery address<textarea id="f-addr" rows="3" autocomplete="street-address" placeholder="House number, street, area and any helpful directions"></textarea></label>
-    <div class="policy-box">
-      <p class="policy-kicker">Before you place your order</p>
-      <p class="policy-copy">Please review how nationwide delivery, delivery charges, returns and approved refunds are handled.</p>
-      <div class="policy-links">
-        <a href="#delivery-policy" data-pol="7">Read Delivery Policy <span aria-hidden="true">↗</span></a>
-        <a href="#refund-policy" data-pol="8">Read Refund &amp; Return Policy <span aria-hidden="true">↗</span></a>
-      </div>
-      <label class="policy-check"><input id="policy-accept" type="checkbox"><span>I have read and agree to the Delivery Policy and Refund &amp; Return Policy.</span></label>
-    </div>
+    <label>Delivery address<textarea id="f-addr" rows="3" autocomplete="street-address"></textarea></label>
     <p class="err" id="ck-err" role="alert"></p>
     <button class="sbtn" id="ck-go">Pay securely <span aria-hidden="true">→</span></button>
     <p class="agree">Your delivery details and order will be submitted with your payment. Complete payment securely in the Paystack popup without leaving this website.</p>
@@ -713,7 +709,6 @@ body{text-rendering:optimizeLegibility}
     rows.forEach(function(r){var d=document.createElement('div'),b=document.createElement('b');b.textContent=r[0]+': ';d.appendChild(b);d.appendChild(document.createTextNode(r[1]));box.appendChild(d)});
     $('wa-send').href='https://wa.me/'+WA;
     ['f-name','f-phone','f-state','f-addr'].forEach(function(i){$(i).value=''});
-    $('policy-accept').checked=false;
     cart=[];cartBadge();go(5);
   }
   async function callPaystackFunction(payload){
@@ -732,7 +727,6 @@ body{text-rendering:optimizeLegibility}
     if(!cart.length){er.textContent='Your cart is empty. Please add a product first.';return}
     if(!n||!ph||!st||!ad){er.textContent='Please fill in all your delivery details.';return}
     if(ph.replace(/\D/g,'').length<7){er.textContent='Please enter a valid phone number.';return}
-    if(!$('policy-accept').checked){er.textContent='Please read and accept both policies before placing your order.';$('policy-accept').focus();return}
     if(!window.PaystackPop){er.textContent='Payment checkout is still loading. Please wait a moment and try again.';return}
     if(cart.some(function(x){return !x.productId})){er.textContent='A product in your cart needs refreshing. Please return to the collection and add it again.';return}
     checkoutBusy=true;btn.disabled=true;btn.textContent='Preparing secure payment…';er.textContent='';
