@@ -299,6 +299,37 @@ body{text-rendering:optimizeLegibility}
 .plink a{color:var(--ink);border-bottom:1px solid var(--gold)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
+<style>
+/* product details page */
+#pv{background:#fff6f8;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#pv .pvs{position:relative;max-width:none;min-height:100%;padding:0;background:#fff6f8;color:#4d1529;transform:translateY(40px)}
+#pv.on .pvs{transform:none}
+#pv .pvx{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:3;width:42px;height:42px;border-radius:50%;background:#fffffff0;color:#7d1230;box-shadow:0 2px 12px #7d123033}
+#pv .pvb{text-align:center;padding:calc(16px + env(safe-area-inset-top,0px)) 60px 12px;background:#fde4ec;color:#7d1230}
+.pvb b{display:block;font-size:28px;font-weight:600;letter-spacing:.04em}.pvb small{font-size:11px;letter-spacing:.14em}
+#pv #pv-im{width:100%;aspect-ratio:4/5;max-height:85vh;margin:0;background:#fde4ec}
+#pv #pv-im img{object-fit:contain}
+#pv .pvi{max-width:640px;margin:0 auto;padding:18px 22px 30px;text-align:center}
+#pv #pv-n{font-size:36px;line-height:1.15;color:#7d1230;margin:0}
+#pv #pv-p{font-size:26px;font-weight:600;color:#7d1230;margin-top:10px}
+#pv-p s{font-size:16px;font-weight:300;opacity:.6;margin-left:10px}
+#pv-p em{font:500 11px Poppins,sans-serif;font-style:normal;background:#f8c6d6;border-radius:20px;padding:5px 10px;margin-left:10px;vertical-align:middle}
+.pvstock{font-size:12px;margin-top:8px}
+#pv #pv-d{max-height:none;color:#6b4553;font-size:14px;margin-top:16px;white-space:pre-line}
+#pv-sw .swr{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:20px}
+#pv-sw .sw{width:70px;height:48px;padding:4px;border:2px solid transparent;border-radius:14px;background:none;box-shadow:none;transform:none;cursor:pointer}
+#pv-sw .sw.on{border-color:#a3204c;background:#fff;box-shadow:0 3px 12px #a3204c33}
+#pv-sw .sw i{display:block;width:100%;height:100%;border:0;border-radius:0;font-style:normal;color:#7d1230;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%2060%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M6%2022Q14%208%2034%2011Q58%203%2080%209L96%207L90%2016L99%2019L89%2025L97%2033L90%2038L94%2046Q70%2056%2048%2050Q26%2058%2010%2049L2%2051L8%2041L1%2036L9%2031Z%27/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%2060%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M6%2022Q14%208%2034%2011Q58%203%2080%209L96%207L90%2016L99%2019L89%2025L97%2033L90%2038L94%2046Q70%2056%2048%2050Q26%2058%2010%2049L2%2051L8%2041L1%2036L9%2031Z%27/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:none}
+#pv-sw .sw i:empty{box-shadow:inset 0 0 0 40px #00000000}
+#pv-sw .sw i:not([style]){background:#f8c6d6}
+#pv-sw{filter:drop-shadow(0 1px 1px #7d123055)}
+#pv-sw .swn{margin-top:8px;font-size:13px}
+.pvq{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:20px}
+.pvq button{width:46px;height:46px;border-radius:50%;border:1px solid #e58ba9;background:#fff;color:#7d1230;font-size:22px;cursor:pointer}
+.pvq output{min-width:30px;font-size:20px}
+#pv #pv-add{height:58px;border:0;border-radius:40px;background:#c73768;color:#fff;font-size:13px;box-shadow:0 8px 20px #c7376840}
+.pvleo{height:90px;background:#fde4ec url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2790%27%20height%3D%2790%27%20fill%3D%27none%27%20stroke%3D%27%23b4446c%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.28%27%3E%3Cpath%20d%3D%27M14%2016q9-10%2018-1M33%2024q-4%2010-15%207M62%2050q10-7%2017%204M74%2066q-8%208-17%201M22%2068q7-8%2014-1M34%2076q-5%207-13%203M66%2012q6-5%2012%201M75%2022q-5%205-10%201%27/%3E%3Cg%20fill%3D%27%23e58ba9%27%20stroke%3D%27none%27%3E%3Ccircle%20cx%3D%2722%27%20cy%3D%2721%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2758%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%2727%27%20cy%3D%2774%27%20r%3D%273%27/%3E%3C/g%3E%3C/svg%3E")}
+</style>
 </head>
 <body>
 
@@ -375,7 +406,7 @@ body{text-rendering:optimizeLegibility}
     <label>Delivery address<textarea id="f-addr" rows="3" autocomplete="street-address"></textarea></label>
     <p class="err" id="ck-err" role="alert"></p>
     <button class="sbtn" id="ck-go">Pay securely <span aria-hidden="true">→</span></button>
-    <p class="agree">Your delivery details and order will be submitted with your payment. Complete payment securely in the Paystack popup without leaving this website.</p>
+    <p class="agree">Your delivery details and order will be submitted with your payment. Delivery fee is not included and is arranged separately. Complete payment securely in the Paystack popup without leaving this website.</p>
   </div>
 </section>
 
@@ -448,7 +479,11 @@ body{text-rendering:optimizeLegibility}
 </section>
 
 
-<div id="pv" role="dialog" aria-modal="true" aria-label="Product view"><div class="pvs"><button class="pvx" id="pv-x" aria-label="Close">×</button><div id="pv-im"></div><div id="pv-c"></div><div class="pvi"><div id="pv-n" class="lux"></div><div id="pv-p"></div><div class="swb" id="pv-sw"></div><div id="pv-d"></div><button class="sbtn" id="pv-add">Add to cart</button></div></div></div>
+<div id="pv" role="dialog" aria-modal="true" aria-label="Product view"><div class="pvs"><button class="pvx" id="pv-x" aria-label="Close">×</button>
+<div class="pvb"><b class="lux">🎀 Stephenie nova</b><small>Carry what’s next ✦</small></div><div id="pv-im"></div><div id="pv-c"></div>
+<div class="pvi"><div id="pv-n" class="lux"></div><div id="pv-p"></div><div class="pvstock">✦ In stock</div><div id="pv-d"></div><div class="swb" id="pv-sw"></div>
+<div class="pvq"><button type="button" id="pv-less" aria-label="Decrease quantity">−</button><output id="pv-qty">1</output><button type="button" id="pv-more" aria-label="Increase quantity">+</button></div>
+<button class="sbtn" id="pv-add">Add to cart</button></div><div class="pvleo"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
@@ -548,7 +583,10 @@ body{text-rendering:optimizeLegibility}
     pvCur=[p,i];var im=$('pv-im');im.textContent='';
     (p.images||[]).forEach(function(u){var x=new Image();x.src=u;x.alt=p.name||'';im.appendChild(x)});im.scrollLeft=0;
     $('pv-c').textContent=(p.images&&p.images.length>1)?('1 / '+p.images.length):'';
-    $('pv-n').textContent=p.name||'';$('pv-p').textContent=[p.price,p.old?('was '+p.old):'',p.cat].filter(Boolean).join('  ·  ');$('pv-d').textContent=p.desc||'';drawSw(p,$('pv-sw'));
+    $('pv-n').textContent=p.name||'';var pr=$('pv-p');pr.textContent=p.price||'';
+    if(p.old){var os=document.createElement('s'),em=document.createElement('em'),ov=Number(p.old.replace(/[^0-9.]/g,'')),off=Math.round((1-p.pn/ov)*100);os.textContent=p.old;pr.appendChild(os);if(off>0){em.textContent=off+'% off';pr.appendChild(em)}}
+    pvQty=1;$('pv-qty').textContent=1;$('pv').scrollTop=0;
+    $('pv-d').textContent=p.desc||'';drawSw(p,$('pv-sw'));
     $('pv').classList.add('on');
   }
   function closePV(){$('pv').classList.remove('on')}
@@ -556,7 +594,11 @@ body{text-rendering:optimizeLegibility}
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closePV()});
   $('pv-im').addEventListener('scroll',function(){var im=$('pv-im'),n=im.children.length;if(n>1)$('pv-c').textContent=(Math.round(im.scrollLeft/im.clientWidth)+1)+' / '+n},{passive:true});
   $('pv').addEventListener('click',function(e){if(e.target===$('pv'))closePV()});
-  $('pv-add').addEventListener('click',function(){if(pvCur&&!tryAdd(pvCur[0],pvCur[1]))return;closePV()});
+  var pvQty=1;
+  function setQty(d){pvQty=Math.min(50,Math.max(1,pvQty+d));$('pv-qty').textContent=pvQty}
+  $('pv-less').addEventListener('click',function(){setQty(-1)});
+  $('pv-more').addEventListener('click',function(){setQty(1)});
+  $('pv-add').addEventListener('click',function(){if(!pvCur)return;for(var q=0;q<pvQty;q++){if(!tryAdd(pvCur[0],pvCur[1]))return}closePV()});
   /* ---------- Stephenie nova live products (Supabase) ---------- */
   var SB_URL='https://cooqdliqzjbscfmtheaw.supabase.co';
   var SB_KEY='sb_publishable_lgD_zM6qWYok7MSSgnZ3bQ_N935oE5h'; /* public key, same project as admin-board.html */
@@ -712,7 +754,7 @@ body{text-rendering:optimizeLegibility}
     cart=[];cartBadge();go(5);
   }
   async function callPaystackFunction(payload){
-    var response=await fetch(SB_URL+'/functions/v1/paystack',{
+    var response=await fetch(SB_URL+'/functions/v1/order-handler',{
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SB_KEY},
       body:JSON.stringify(payload)
@@ -733,7 +775,7 @@ body{text-rendering:optimizeLegibility}
     var orderCart=cart.map(function(x){return {id:x.productId,quantity:x.qty,name:x.name,color:x.color}});
     try{
       var init=await callPaystackFunction({action:'initialize',items:orderCart,customer:{name:n,phone:ph,state:st,address:ad}});
-      if(!init.access_code||!init.reference||!init.signature||!Number.isSafeInteger(Number(init.amount))){throw new Error('The payment service did not return a valid checkout session. Please try again.');}
+      if(!init.access_code||!init.reference||!Number.isSafeInteger(Number(init.amount))){throw new Error('The payment service did not return a valid checkout session. Please try again.');}
       var popup=new PaystackPop();
       popup.resumeTransaction(init.access_code,{
         onSuccess:async function(transaction){
