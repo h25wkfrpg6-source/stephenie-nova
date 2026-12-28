@@ -1,504 +1,345 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stephenie Nova | Dress-Up Studio</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stephenie Nova Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-:root {
-  --pink:#e93683;
-  --light:#fff0f6;
-  --dark:#63344c;
-  --white:#fff;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  font-family:Nunito,sans-serif;
-  color:var(--dark);
-  background:#fff7fb;
-}
-header {
-  text-align:center;
-  padding:22px 12px;
-  background:white;
-  border-bottom:2px solid #ffd5e7;
-}
-header h1 {
-  font-family:"Baloo 2",cursive;
-  font-size:clamp(27px,7vw,43px);
-  line-height:1;
-  color:var(--pink);
-  margin:0;
-}
-header p {
-  font-size:11px;
-  letter-spacing:4px;
-  font-weight:900;
-  margin:8px 0 0;
-}
-.back {
-  display:inline-block;
-  margin-top:13px;
-  color:var(--pink);
-  font-size:13px;
-  font-weight:900;
-  text-decoration:none;
-}
-.intro {
-  text-align:center;
-  padding:25px 15px 10px;
-}
-.intro h2 {
-  color:var(--pink);
-  font-family:"Baloo 2",cursive;
-  font-size:29px;
-  margin:0;
-}
-.intro p {font-size:13px;margin:5px}
-.leopard {
-  background-color:#fff0f6;
-  background-image:
-    radial-gradient(ellipse at 20% 30%,#ed91b8 0 5%,transparent 6%),
-    radial-gradient(ellipse at 75% 25%,#c96d91 0 4%,transparent 5%),
-    radial-gradient(ellipse at 45% 75%,#e98aaf 0 6%,transparent 7%),
-    radial-gradient(ellipse at 90% 85%,#c96d91 0 4%,transparent 5%);
-  background-size:75px 85px,90px 100px,110px 95px,85px 90px;
-}
-.game {
-  max-width:950px;
-  margin:20px auto 45px;
-  padding:15px;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  gap:18px;
-}
-.stage {
-  border:3px solid white;
-  border-radius:25px;
-  background:linear-gradient(145deg,#ffe4ef,#fff8fb);
-  box-shadow:0 8px 25px #d85b8c20;
-  min-height:480px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  position:relative;
-  overflow:hidden;
-}
-.stage:before {
-  content:"✧  ♡  ✧";
-  position:absolute;
-  top:20px;
-  color:#e93683;
-  font-size:25px;
-  letter-spacing:18px;
-}
-.stage:after {
-  content:"STEPHENIE NOVA";
-  position:absolute;
-  bottom:18px;
-  color:#d94391;
-  font-family:"Baloo 2",cursive;
-  font-size:20px;
-  font-weight:800;
-  letter-spacing:2px;
-}
-.doll {
-  width:min(100%,340px);
-  height:410px;
-  position:relative;
-  margin-top:15px;
-  animation:float 3s ease-in-out infinite alternate;
-}
-@keyframes float {
-  to {transform:translateY(-7px)}
-}
-.doll svg {width:100%;height:100%;overflow:visible}
-.skin {fill:#dca17d}
-.skin-dark {fill:#bd795f}
-.hair {fill:#e8b64c}
-.hair-light {fill:#f6d47c}
-.eye {fill:#392333}
-.lip {fill:#b94d68}
-.leg {fill:#dca17d}
-.top {fill:#e93683}
-.skirt {fill:#75452f}
-.boot {fill:#d8b28e}
-.outfit-leopard {fill:#bd6689}
-.accessory {fill:#e93683}
-#top-pattern {opacity:.7}
-#topPattern {opacity:.7}
-#bag-shape {fill:#fff}
-#bag-handle {stroke:#e93683}
-#bow {fill:#e93683}
-.controls {
-  background:white;
-  border:2px solid #f8d5e5;
-  border-radius:25px;
-  padding:20px;
-  box-shadow:0 8px 25px #d85b8c12;
-}
-.controls h3 {
-  font-family:"Baloo 2",cursive;
-  font-size:22px;
-  color:var(--pink);
-  margin:0 0 12px;
-}
-.group {margin-bottom:20px}
-.group-title {
-  font-size:12px;
-  font-weight:900;
-  margin-bottom:9px;
-  letter-spacing:1px;
-}
-.options {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-}
-.option {
-  border:1.5px solid #f2c6d9;
-  background:#fff8fb;
-  color:#75445a;
-  border-radius:13px;
-  padding:10px 12px;
-  font-family:inherit;
-  font-size:12px;
-  font-weight:800;
-  cursor:pointer;
-}
-.option:active,.option.selected {
-  background:#ffe0ed;
-  border-color:var(--pink);
-  color:#c5266b;
-}
-.actions {
-  display:flex;
-  gap:10px;
-  margin-top:20px;
-}
-.action {
-  flex:1;
-  border:0;
-  padding:13px 8px;
-  border-radius:25px;
-  background:var(--pink);
-  color:white;
-  font-family:inherit;
-  font-weight:900;
-  cursor:pointer;
-}
-.action.secondary {
-  background:#ffe4ef;
-  color:#bd3474;
-}
-footer {
-  background:#63344c;
-  color:white;
-  text-align:center;
-  padding:25px;
-  font-size:12px;
-}
-@media(max-width:650px) {
-  .game {grid-template-columns:1fr;max-width:430px}
-  .stage {min-height:440px}
-  .doll {height:380px}
-  .controls {padding:17px}
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#fff0f6;color:#54243b;font-family:Arial,sans-serif}
+main{max-width:700px;margin:auto}
+h1{color:#d63384}
+.card{background:white;padding:17px;border-radius:15px;margin:15px 0;box-shadow:0 2px 12px #e8b8ce}
+input,button{width:100%;padding:13px;margin:7px 0;border:1px solid #e8b8ce;border-radius:9px;font-size:16px}
+button{background:#d63384;color:white;border:0;font-weight:bold}
+button:disabled{opacity:.5}
+.secondary{background:#f7d5e5;color:#54243b}
+.delete{background:#9e244e}
+.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #f1dce6;padding:12px 0}
+.product img{width:75px;height:75px;object-fit:cover;border-radius:9px}
+.product-info{flex:1;min-width:0}
+.small{font-size:13px;color:#81546b}
+.preview{display:flex;gap:8px;flex-wrap:wrap}
+.preview img{width:75px;height:75px;object-fit:cover;border-radius:8px}
+.color-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.color-option{display:flex;align-items:center;gap:8px;border:1px solid #f0d4e1;padding:10px;border-radius:10px;font-size:13px}
+.color-option input{width:17px;height:17px;margin:0}
+.swatch{width:19px;height:19px;border-radius:50%;border:1px solid #ccc;flex-shrink:0}
+.color-list{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.color-dot{width:20px;height:20px;border-radius:50%;border:1px solid #ccc}
+#message{white-space:pre-wrap;font-size:14px}
+.order{border:1px solid #f1dce6;border-radius:12px;padding:13px;margin:12px 0}
+.order p{margin:6px 0;overflow-wrap:anywhere}
+.order-items{background:#fff7fb;padding:9px;border-radius:8px;margin-top:8px}
+.status{font-weight:bold;color:#9e245e}
 </style>
 </head>
-
 <body>
-<header>
-  <h1>STEPHENIE NOVA</h1>
-  <p>FOR THE IT GIRLS</p>
-  <a class="back" href="index.html">← BACK TO THE STORE</a>
-</header>
+<main>
+<h1>Stephenie Nova 👑</h1>
+<p>Product dashboard</p>
 
-<div class="intro">
-  <h2>Dress-Up Studio 🎀</h2>
-  <p>Style your doll. Create your Nova look. ♡</p>
+<section class="card" id="loginCard">
+<h2>Admin login</h2>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Log in</button>
+</section>
+
+<div id="dashboard" hidden>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0">
+<a href="https://h25wkfrpg6-source.github.io/stephenie-nova/admin-board.html" style="background:#d94d8b;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold">Switch to Stephenie Nova</a>
+<a href="https://h25wkfrpg6-source.github.io/stephenie-nova/sn-data-admin.html" style="background:#4b102c;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold">Switch to SN DATA</a>
 </div>
 
-<main class="game">
-  <div class="stage leopard">
-    <div class="doll">
-      <svg viewBox="0 0 300 440" role="img" aria-label="Fashion dress-up doll">
-        <!-- Hair behind body -->
-        <path id="backHair" class="hair"
-          d="M85 85 Q55 35 115 25 Q190 5 215 75
-          L225 245 Q205 285 195 205 L100 215
-          Q95 280 75 250Z"/>
-        <path class="hair-light"
-          d="M90 65 Q95 25 145 28 Q185 28 205 65
-          Q170 42 145 53 Q112 45 90 65Z"/>
+<section class="card">
+<h2 id="formTitle">Add a product</h2>
+<input id="name" placeholder="Product name">
+<input id="price" type="number" placeholder="Selling price (₦)">
+<input id="oldPrice" type="number" placeholder="Old price (₦)">
+<h3>Available colours</h3>
+<p class="small">Select all colours available for this product.</p>
+<div id="colorOptions" class="color-options"></div>
+<p id="colorStatus" class="small">No colours selected.</p>
+<hr>
+<p><b>Product photos</b></p>
+<p class="small">Choose photos one at a time. Existing photos stay when editing unless you select new ones.</p>
+<input id="photos" type="file" accept="image/*">
+<div id="photoStatus" class="small">No new photos selected.</div>
+<div id="preview" class="preview"></div>
+<button id="saveBtn">Save product</button>
+<button class="secondary" id="cancelBtn">Cancel / Clear form</button>
+</section>
 
-        <!-- Legs -->
-        <path class="leg" d="M113 270 L145 270 L137 365 L119 365Z"/>
-        <path class="leg" d="M155 270 L184 270 L179 365 L158 365Z"/>
+<section class="card">
+<h2>Your products</h2>
+<div id="products">Loading products...</div>
+</section>
 
-        <!-- Boots -->
-        <g id="shoes">
-          <path class="boot" d="M117 350 L139 350 L142 397
-          Q143 410 126 412 L96 412 Q91 406 103 397Z"/>
-          <path class="boot" d="M158 350 L181 350 L190 397
-          Q194 410 177 412 L149 412 Q145 405 155 397Z"/>
-          <path fill="#b28b6d" d="M99 407 L141 407 L141 415 L96 415Z"/>
-          <path fill="#b28b6d" d="M150 407 L191 407 L193 415 L148 415Z"/>
-        </g>
+<section class="card">
+<h2>Customer orders & delivery</h2>
+<button class="secondary" id="refreshOrdersBtn">Refresh orders</button>
+<div id="orders">Loading orders...</div>
+</section>
 
-        <!-- Arms -->
-        <path class="skin" d="M111 145 Q90 150 82 190
-          L64 255 Q60 268 72 270 Q82 270 88 253
-          L119 190Z"/>
-        <path class="skin" d="M183 145 Q204 150 212 190
-          L230 255 Q234 268 222 270 Q212 270 206 253
-          L175 190Z"/>
-
-        <!-- Neck -->
-        <path class="skin" d="M132 111 L132 145 L168 145 L168 111Z"/>
-
-        <!-- Body and top -->
-        <path class="skin" d="M112 137 Q150 120 188 137
-          L195 236 L105 236Z"/>
-        <path id="topShape" class="top"
-          d="M111 143 Q130 128 150 140 Q170 128 189 143
-          L183 220 L117 220Z"/>
-        <path id="topDetail" fill="none" stroke="#fff"
-          stroke-width="3" d="M119 154 Q150 166 181 154"/>
-
-        <!-- Skirt -->
-        <path id="skirtShape" class="skirt"
-          d="M113 215 L187 215 L202 285 L98 285Z"/>
-        <path id="skirtDetail" fill="none" stroke="#f3c7dc"
-          stroke-width="3" d="M105 230 L195 230"/>
-
-        <!-- Face -->
-        <ellipse class="skin" cx="150" cy="91" rx="48" ry="57"/>
-        <ellipse fill="#fff" cx="132" cy="91" rx="10" ry="13"/>
-        <ellipse fill="#fff" cx="169" cy="91" rx="10" ry="13"/>
-        <ellipse class="eye" cx="134" cy="94" rx="5" ry="8"/>
-        <ellipse class="eye" cx="167" cy="94" rx="5" ry="8"/>
-        <circle fill="white" cx="136" cy="90" r="2.5"/>
-        <circle fill="white" cx="169" cy="90" r="2.5"/>
-        <path fill="none" stroke="#784b45" stroke-width="3"
-          stroke-linecap="round" d="M121 75 Q132 69 143 75 M158 75 Q170 69 180 75"/>
-        <path fill="none" stroke="#b97864" stroke-width="2"
-          d="M150 95 L146 108 L152 110"/>
-        <path class="lip" d="M137 119 Q150 110 163 119
-          Q151 133 137 119Z"/>
-
-        <!-- Long blonde hair -->
-        <path id="frontHair" class="hair"
-          d="M104 91 Q86 20 145 22 Q220 14 199 98
-          Q193 61 179 55 Q157 75 117 57
-          Q114 77 104 91Z"/>
-        <path class="hair-light" fill="none" stroke-width="7"
-          stroke-linecap="round"
-          d="M111 61 Q118 31 151 31 Q178 29 191 55"/>
-
-        <!-- Baby hairs -->
-        <path fill="none" stroke="#d29b3e" stroke-width="3"
-          stroke-linecap="round"
-          d="M105 82 Q114 70 120 83 Q125 88 129 78
-          M174 78 Q181 69 187 83"/>
-
-        <!-- Bow -->
-        <g id="bow">
-          <path d="M185 35 Q205 13 210 38 L198 49Z"/>
-          <path d="M190 42 Q211 40 207 61 L191 52Z"/>
-          <circle cx="195" cy="46" r="5"/>
-        </g>
-
-        <!-- Necklace -->
-        <path id="necklace" fill="none" stroke="#e6bd70"
-          stroke-width="3" d="M130 140 Q150 165 170 140"/>
-        <path fill="#e93683" d="M146 155 L150 162 L154 155 L150 151Z"/>
-
-        <!-- Handbag -->
-        <g id="handbag" transform="translate(207 248)">
-          <path id="bag-handle" d="M4 10 Q5 -18 30 -18 Q55 -18 55 10"
-            fill="none" stroke-width="5"/>
-          <rect id="bag-shape" x="0" y="5" width="60" height="55"
-            rx="9" stroke="#e93683" stroke-width="2"/>
-          <path d="M8 20 L52 20" stroke="#e93683" stroke-width="2"/>
-          <text x="30" y="43" text-anchor="middle"
-            font-size="9" fill="#e93683" font-weight="bold">SN</text>
-        </g>
-      </svg>
-    </div>
-  </div>
-
-  <div class="controls">
-    <h3>Style your doll ♡</h3>
-
-    <div class="group">
-      <div class="group-title">TOPS 🎀</div>
-      <div class="options">
-        <button class="option selected" onclick="topStyle('leopard',this)">Leopard</button>
-        <button class="option" onclick="topStyle('pink',this)">Pink Crop</button>
-        <button class="option" onclick="topStyle('white',this)">White</button>
-        <button class="option" onclick="topStyle('black',this)">Black</button>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="group-title">SKIRTS & BOTTOMS 👗</div>
-      <div class="options">
-        <button class="option selected" onclick="bottomStyle('brown',this)">Brown Mini</button>
-        <button class="option" onclick="bottomStyle('pink',this)">Pink Mini</button>
-        <button class="option" onclick="bottomStyle('denim',this)">Denim</button>
-        <button class="option" onclick="bottomStyle('black',this)">Black</button>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="group-title">SHOES 👠</div>
-      <div class="options">
-        <button class="option selected" onclick="shoeStyle('beige',this)">Beige Boots</button>
-        <button class="option" onclick="shoeStyle('pink',this)">Pink Boots</button>
-        <button class="option" onclick="shoeStyle('black',this)">Black Boots</button>
-        <button class="option" onclick="shoeStyle('white',this)">White Boots</button>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="group-title">HAIR 🎀</div>
-      <div class="options">
-        <button class="option selected" onclick="hairStyle('blonde',this)">Blonde</button>
-        <button class="option" onclick="hairStyle('brown',this)">Brunette</button>
-        <button class="option" onclick="hairStyle('pink',this)">Pink</button>
-      </div>
-    </div>
-
-    <div class="group">
-      <div class="group-title">ACCESSORIES ✨</div>
-      <div class="options">
-        <button class="option selected" onclick="accessory('bow',this)">Bow</button>
-        <button class="option" onclick="accessory('bag',this)">Handbag</button>
-        <button class="option" onclick="accessory('necklace',this)">Necklace</button>
-        <button class="option" onclick="accessory('none',this)">None</button>
-      </div>
-    </div>
-
-    <div class="actions">
-      <button class="action" onclick="randomLook()">SURPRISE ME ✨</button>
-      <button class="action secondary" onclick="resetLook()">RESET ♡</button>
-    </div>
-    <p style="font-size:11px;text-align:center;margin-top:17px">
-      Made with love for the Nova girls 🐆💗
-    </p>
-  </div>
+<button class="secondary" id="logoutBtn">Log out</button>
+</div>
+<p id="message"></p>
 </main>
 
-<footer>
-  <strong>STEPHENIE NOVA ♡</strong><br>
-  For the it girls ✿
-</footer>
-
 <script>
-const $ = id => document.getElementById(id);
+const SUPABASE_URL="https://cooqdliqzjbscfmtheaw.supabase.co";
+const SUPABASE_KEY="sb_publishable_lgD_zM6qWYok7MSSgnZ3bQ_N935oE5h";
+const ADMIN_UID="377dbb00-efe7-4b1f-8033-fbde10308f2a";
+const $=id=>document.getElementById(id);
+const message=t=>$("message").textContent=t;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-function selectButton(button) {
-  button.parentElement.querySelectorAll(".option")
-    .forEach(item => item.classList.remove("selected"));
-  button.classList.add("selected");
+let selectedFiles=[];
+let selectedColors=[];
+let editingId=null;
+let currentProducts=[];
+
+const colorChoices=[
+{name:"Black",hex:"#171717"},{name:"White",hex:"#ffffff"},
+{name:"Brown",hex:"#795548"},{name:"Cream",hex:"#fff1d6"},
+{name:"Beige",hex:"#d8c1a0"},{name:"Pink",hex:"#f4a6c1"},
+{name:"Red",hex:"#e53935"},{name:"Blue",hex:"#2875d0"},
+{name:"Green",hex:"#26965b"},{name:"Grey",hex:"#929292"},
+{name:"Silver",hex:"#c0c0c0"},{name:"Gold",hex:"#d6ad45"},
+{name:"Purple",hex:"#873bb5"}
+];
+
+function timed(p){
+return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("Request timed out. Check your internet.")),20000))]);
 }
 
-function topStyle(style,button) {
-  const colors = {
-    leopard:"#bd6689",
-    pink:"#f45b9b",
-    white:"#fff",
-    black:"#30202b"
-  };
-  $("topShape").style.fill = colors[style];
-  $("topDetail").style.stroke = style === "white" ? "#e93683" : "#fff";
-  if(button) selectButton(button);
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function bottomStyle(style,button) {
-  const colors = {
-    brown:"#75452f",
-    pink:"#ed8bb5",
-    denim:"#6689b5",
-    black:"#30202b"
-  };
-  $("skirtShape").style.fill = colors[style];
-  $("skirtDetail").style.stroke = "#f3c7dc";
-  if(button) selectButton(button);
+function renderColorOptions(){
+$("colorOptions").innerHTML=colorChoices.map(c=>`
+<label class="color-option">
+<input type="checkbox" value="${c.name}">
+<span class="swatch" style="background:${c.hex}"></span>
+<span>${c.name}</span>
+</label>`).join("");
+$("colorOptions").addEventListener("change",e=>{
+if(e.target.type!=="checkbox")return;
+const v=e.target.value;
+if(e.target.checked){if(!selectedColors.includes(v))selectedColors.push(v);}
+else selectedColors=selectedColors.filter(c=>c!==v);
+updateColorStatus();
+});
 }
 
-function shoeStyle(style,button) {
-  const colors = {
-    beige:"#d8b28e",
-    pink:"#ed8bb5",
-    black:"#30202b",
-    white:"#fff"
-  };
-  document.querySelectorAll(".boot").forEach(item => {
-    item.style.fill = colors[style];
-  });
-  if(button) selectButton(button);
+function updateColorStatus(){
+$("colorStatus").textContent=selectedColors.length?"Selected colours: "+selectedColors.join(", "):"No colours selected.";
 }
 
-function hairStyle(style,button) {
-  const colors = {
-    blonde:"#e8b64c",
-    brown:"#59372e",
-    pink:"#ec92b8"
-  };
-  const highlights = {
-    blonde:"#f6d47c",
-    brown:"#98664c",
-    pink:"#ffc4df"
-  };
-  document.querySelectorAll(".hair").forEach(item => {
-    item.style.fill = colors[style];
-  });
-  document.querySelectorAll(".hair-light").forEach(item => {
-    item.style.fill = highlights[style];
-    item.style.stroke = highlights[style];
-  });
-  if(button) selectButton(button);
+function setColors(colors){
+selectedColors=Array.isArray(colors)?[...colors]:[];
+$("colorOptions").querySelectorAll("input").forEach(i=>i.checked=selectedColors.includes(i.value));
+updateColorStatus();
 }
 
-function accessory(style,button) {
-  $("bow").style.display = style === "bow" ? "block" : "none";
-  $("handbag").style.display = style === "bag" ? "block" : "none";
-  $("necklace").style.display = style === "necklace" ? "block" : "none";
-  if(button) selectButton(button);
+function getImages(p){
+if(Array.isArray(p.images))return p.images;
+if(typeof p.images==="string"){try{return JSON.parse(p.images)}catch(e){}}
+return p.image_url?[p.image_url]:[];
 }
 
-function resetLook() {
-  topStyle("leopard");
-  bottomStyle("brown");
-  shoeStyle("beige");
-  hairStyle("blonde");
-  accessory("bow");
-
-  document.querySelectorAll(".options").forEach(group => {
-    group.querySelectorAll(".option").forEach((button,index) => {
-      button.classList.toggle("selected",index === 0);
-    });
-  });
+function colorDots(colors){
+if(!Array.isArray(colors)||!colors.length)return "";
+return `<div class="color-list">${colors.map(n=>{
+const c=colorChoices.find(x=>x.name===n);
+return `<span class="color-dot" title="${esc(n)}" style="background:${c?c.hex:"#ccc"}"></span>`;
+}).join("")}</div>`;
 }
 
-function randomLook() {
-  const choose = selector => {
-    const buttons = [...document.querySelectorAll(selector)];
-    const button = buttons[Math.floor(Math.random()*buttons.length)];
-    button.click();
-  };
-  choose(".group:nth-of-type(1) .option");
-  choose(".group:nth-of-type(2) .option");
-  choose(".group:nth-of-type(3) .option");
-  choose(".group:nth-of-type(4) .option");
-  choose(".group:nth-of-type(5) .option");
+async function showDashboard(){
+const {data,error}=await timed(db.auth.getUser());
+if(error)throw error;
+if(!data.user||data.user.id!==ADMIN_UID){
+$("loginCard").hidden=false;
+$("dashboard").hidden=true;
+message("This account is not authorised for the admin dashboard.");
+return;
 }
+$("loginCard").hidden=true;
+$("dashboard").hidden=false;
+await loadProducts();
+await loadOrders();
+}
+
+$("loginBtn").onclick=async()=>{
+const b=$("loginBtn");b.disabled=true;message("Logging in...");
+try{
+const {data,error}=await timed(db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value}));
+if(error)throw error;
+await showDashboard();
+}catch(e){message("Login error: "+e.message);}
+finally{b.disabled=false;}
+};
+
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload();};
+
+async function loadProducts(){
+$("products").textContent="Loading products...";
+try{
+const {data,error}=await timed(db.from("products").select("*"));
+if(error)throw error;
+currentProducts=data||[];
+renderProducts();
+}catch(e){$("products").textContent="Could not load products: "+e.message;}
+}
+
+function renderProducts(){
+const area=$("products");area.innerHTML="";
+currentProducts.forEach(p=>{
+const imgs=getImages(p);
+const item=document.createElement("div");item.className="product";
+item.innerHTML=`
+<img src="${esc(imgs[0]||p.image_url||"")}" alt="">
+<div class="product-info">
+<b>${esc(p.name)}</b>
+<p>₦${Number(p.price||0).toLocaleString()}</p>
+<p class="small">${imgs.length} photo(s)</p>
+<p class="small">Available colours:</p>
+${colorDots(p.colors)}
+<p class="small">${Array.isArray(p.colors)?p.colors.map(esc).join(", "):"No colours added"}</p>
+<button data-edit="${esc(p.id)}">Edit</button>
+<button class="delete" data-delete="${esc(p.id)}">Delete</button>
+</div>`;
+area.appendChild(item);
+});
+}
+
+$("products").addEventListener("click",async e=>{
+const edit=e.target.dataset.edit,del=e.target.dataset.delete;
+if(edit){
+const p=currentProducts.find(x=>String(x.id)===String(edit));if(!p)return;
+editingId=p.id;
+$("formTitle").textContent="Edit product";
+$("name").value=p.name||"";
+$("price").value=p.price||"";
+$("oldPrice").value=p.old_price||"";
+setColors(p.colors);
+selectedFiles=[];$("photos").value="";$("preview").innerHTML="";
+$("photoStatus").textContent="Existing photos will stay unless you select new ones.";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+if(del){
+if(!confirm("Delete this product?"))return;
+const {error}=await db.from("products").delete().eq("id",del);
+if(error){message("Delete error: "+error.message);return;}
+message("Product deleted.");await loadProducts();
+}
+});
+
+$("photos").addEventListener("change",()=>{
+const file=$("photos").files?.[0];if(!file)return;
+selectedFiles.push(file);
+$("photoStatus").textContent=selectedFiles.length+" new photo(s) selected.";
+const img=document.createElement("img");img.src=URL.createObjectURL(file);
+$("preview").appendChild(img);$("photos").value="";
+});
+
+$("cancelBtn").onclick=()=>{
+editingId=null;selectedFiles=[];
+$("name").value="";$("price").value="";$("oldPrice").value="";
+$("photos").value="";$("preview").innerHTML="";
+$("photoStatus").textContent="No new photos selected.";
+$("formTitle").textContent="Add a product";
+setColors([]);message("");
+};
+
+$("saveBtn").onclick=async()=>{
+const name=$("name").value.trim();
+const price=Number($("price").value);
+const oldPrice=Number($("oldPrice").value)||0;
+if(!name||!price||price<=0){message("Enter a valid product name and selling price.");return;}
+const btn=$("saveBtn");btn.disabled=true;message("Saving product...");
+try{
+let images=[];
+if(editingId){
+const old=currentProducts.find(p=>String(p.id)===String(editingId));
+images=getImages(old||{});
+}
+if(selectedFiles.length){
+images=[];
+for(let i=0;i<selectedFiles.length;i++){
+const file=selectedFiles[i];
+const path=Date.now()+"_"+i+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const {error}=await timed(db.storage.from("product-images").upload(path,file,{upsert:true}));
+if(error)throw new Error("Photo upload failed: "+error.message);
+const {data}=db.storage.from("product-images").getPublicUrl(path);
+images.push(data.publicUrl);
+}
+}
+if(!images.length)throw new Error("This product needs at least one photo.");
+const record={name,price,old_price:oldPrice,images,image_url:images[0],available:true,colors:[...selectedColors]};
+let result;
+if(editingId)result=await timed(db.from("products").update(record).eq("id",editingId));
+else result=await timed(db.from("products").insert(record));
+if(result.error)throw result.error;
+message("Product and colour options saved successfully.");
+$("cancelBtn").click();await loadProducts();
+}catch(e){message("Could not save: "+e.message);}
+finally{btn.disabled=false;}
+};
+
+// Orders reader. The orders table must exist and the checkout must insert records into it.
+function formatOrderItems(items){
+if(typeof items==="string"){try{items=JSON.parse(items)}catch(e){return esc(items)}}
+if(!Array.isArray(items))return esc(JSON.stringify(items??"No item details"));
+return items.map(item=>{
+if(typeof item==="string")return `<p>${esc(item)}</p>`;
+const title=item.name||item.product_name||item.title||"Product";
+const qty=item.quantity??item.qty??1;
+const price=item.price!=null?" — ₦"+Number(item.price).toLocaleString():"";
+const photo=item.image||item.image_url||item.photo||"";
+return `<p>${photo?`<img src="${esc(photo)}" alt="" style="width:48px;height:48px;object-fit:cover;vertical-align:middle;border-radius:6px;margin-right:8px">`:""}<b>${esc(title)}</b>${item.color?" ("+esc(item.color)+")":""} × ${esc(qty)}${price}${price?" each":""}</p>`;
+}).join("");
+}
+
+async function loadOrders(quiet){
+const area=$("orders");if(quiet!==true)area.textContent="Loading orders...";
+try{
+const {data,error}=await timed(db.from("orders").select("*").order("created_at",{ascending:false}).limit(100));
+if(error)throw error;
+if(!data||!data.length){area.textContent="No orders found yet.";return;}
+area.innerHTML=data.map(o=>{
+const date=o.created_at?new Date(o.created_at).toLocaleString():"Date not recorded";
+const amount=Number(o.amount_kobo||0)/100;
+const status=o.payment_status||o.status||"Pending";
+return `<article class="order">
+<p><b>Order</b> <span class="status">${esc(status)}</span></p>
+<p class="small">${esc(date)}</p>
+<p><b>Customer:</b> ${esc(o.customer_name||o.name||"Not provided")}</p>
+<p><b>Phone:</b> ${esc(o.customer_phone||o.phone||"Not provided")}</p>
+<p><b>State:</b> ${esc(o.delivery_state||o.state||"Not provided")}</p>
+<p><b>Delivery address:</b> ${esc(o.delivery_address||o.address||"Not provided")}</p>
+<p><b>Amount:</b> ₦${Number(amount).toLocaleString()}</p>
+<p><b>Paystack reference:</b> ${esc(o.reference||o.paystack_reference||"Not recorded")}</p>
+<div class="order-items"><b>Ordered products</b>${formatOrderItems(o.items||o.order_items||[])}</div>
+</article>`;
+}).join("");
+}catch(e){if(quiet===true)return;area.textContent="Could not load orders: "+e.message+". Check that the orders table and admin read permissions exist.";}
+}
+$("refreshOrdersBtn").onclick=loadOrders;
+
+setInterval(()=>{if(!$("dashboard").hidden&&!document.hidden)loadOrders(true);},30000);
+renderColorOptions();
+(async()=>{
+try{
+const {data,error}=await timed(db.auth.getSession());
+if(error)throw error;
+if(data.session)await showDashboard();
+}catch(e){message("Dashboard error: "+e.message);}
+})();
 </script>
 </body>
 </html>
