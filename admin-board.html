@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,6 +34,10 @@ button:disabled{opacity:.5}
 .order p{margin:6px 0;overflow-wrap:anywhere}
 .order-items{background:#fff7fb;padding:9px;border-radius:8px;margin-top:8px}
 .status{font-weight:bold;color:#9e245e}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#fff0f6;padding:6px 0}
+.tabs button{margin:0;padding:12px 4px;font-size:14px;background:#f7d5e5;color:#54243b}
+.tabs button.on{background:#d63384;color:white}
+.tab-hide{display:none}
 </style>
 </head>
 <body>
@@ -53,7 +58,8 @@ button:disabled{opacity:.5}
 <a href="https://h25wkfrpg6-source.github.io/stephenie-nova/sn-data-admin.html" style="background:#4b102c;color:white;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold">Switch to SN DATA</a>
 </div>
 
-<section class="card">
+<nav class="tabs"><button type="button" data-tab="0" class="on">Orders</button><button type="button" data-tab="1">Add product</button><button type="button" data-tab="2">My products</button></nav>
+<section class="card panel tab-hide" data-panel="1">
 <h2 id="formTitle">Add a product</h2>
 <input id="name" placeholder="Product name">
 <input id="price" type="number" placeholder="Selling price (₦)">
@@ -72,12 +78,12 @@ button:disabled{opacity:.5}
 <button class="secondary" id="cancelBtn">Cancel / Clear form</button>
 </section>
 
-<section class="card">
+<section class="card panel tab-hide" data-panel="2">
 <h2>Your products</h2>
 <div id="products">Loading products...</div>
 </section>
 
-<section class="card">
+<section class="card panel" data-panel="0">
 <h2>Customer orders & delivery</h2>
 <button class="secondary" id="refreshOrdersBtn">Refresh orders</button>
 <div id="orders">Loading orders...</div>
@@ -332,6 +338,13 @@ return `<article class="order">
 $("refreshOrdersBtn").onclick=loadOrders;
 
 setInterval(()=>{if(!$("dashboard").hidden&&!document.hidden)loadOrders(true);},30000);
+function showTab(n){
+document.querySelectorAll(".panel").forEach(s=>s.classList.toggle("tab-hide",s.dataset.panel!==String(n)));
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===String(n)));
+window.scrollTo(0,0);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("products").addEventListener("click",e=>{if(e.target.dataset.edit)showTab(1);});
 renderColorOptions();
 (async()=>{
 try{
